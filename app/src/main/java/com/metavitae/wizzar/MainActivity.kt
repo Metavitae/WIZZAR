@@ -328,13 +328,13 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun homeRow() = setRow(
+    private fun homeRow(): Unit = setRow(
         button("Flip test") { flipTest() },
         button("Face test") { setRow(button("1 m") { faceTest(1) }, button("2 m") { faceTest(2) }, button("3 m") { faceTest(3) }, button("Back") { homeRow() }) },
         button("Sign check") { signCheck() },
         button("?") { showTutorial() })
 
-    private fun stopRow() = setRow(button("Stop", primary = true) { stopTest() })
+    private fun stopRow(): Unit = setRow(button("Stop", primary = true) { stopTest() })
 
     private fun stopTest() {
         if (test != Test.NONE) diary.add("test", "${test.name.lowercase()} stopped by hand")
