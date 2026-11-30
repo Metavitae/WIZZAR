@@ -1,0 +1,33 @@
+name: Android build
+
+on:
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+      - name: Checks (signs and spells, computer only)
+        run: gradle testDebugUnitTest --no-daemon
+      - name: Build APK
+        run: gradle assembleDebug --no-daemon
+      # The account's artifact storage is full (Handloft, Nov 20): the APK goes out as a release on this private repo.
+      - name: Publish APK as a release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk WIZZAR-${{ github.run_number }}.apk
+          gh release create build-${{ github.run_number }} WIZZAR-${{ github.run_number }}.apk --title "Build ${{ github.run_number }}" --notes "${{ github.sha }}"

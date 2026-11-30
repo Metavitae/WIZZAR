@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A wand with a star spark: the WIZZAR mark for 0.1 (placeholder until Kithe's presentation). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FF5FA2" android:pathData="M36,76 L64,48 L68,52 L40,80 Z" />
+    <path android:fillColor="#FFC94A"
+        android:pathData="M68,30 L71.5,40.5 L82,41 L73.8,47.6 L76.6,58 L68,52 L59.4,58 L62.2,47.6 L54,41 L64.5,40.5 Z" />
+    <path android:fillColor="#5CF2C2" android:pathData="M46,36 m-3,0 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0" />
+    <path android:fillColor="#5CF2C2" android:pathData="M80,68 m-2.5,0 a2.5,2.5 0 1,0 5,0 a2.5,2.5 0 1,0 -5,0" />
+</vector>

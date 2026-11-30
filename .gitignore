@@ -1,0 +1,8 @@
+.gradle/
+build/
+local.properties
+*.iml
+.idea/
+# CC's local work folder (phone diaries, screenshots): never in git
+reads/
+/graft/
