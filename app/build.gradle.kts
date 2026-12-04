@@ -11,8 +11,8 @@ android {
         applicationId = "com.metavitae.wizzar"
         minSdk = 30
         targetSdk = 34
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.1.1"
         // Real phones only: no emulator copy of the hand reader.
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
         resValue("string", "app_name", "WIZZAR")

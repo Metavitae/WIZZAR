@@ -33,6 +33,15 @@ class SpellsTest {
         assertNull(Hand.classify(hand(false, false, false, true)))
     }
 
+    /** 0.1.1: a sideways Wave (little finger and thumb short to the camera, but spread wide) is Wave, not Rock. */
+    @Test fun sidewaysWaveIsNotRock() {
+        val h = hand(false, false, false, false).toMutableList()
+        h[20] = P(0.80f, 0.62f); h[19] = P(0.74f, 0.62f)   // little finger pointing sideways, tip near knuckle height
+        h[4] = P(0.22f, 0.70f)                              // thumb out the other side
+        assertEquals(Sign.WAVE, Hand.classify(h))
+        assertEquals(Sign.ROCK, Hand.classify(hand(false, false, false, false)))  // a real fist stays Rock
+    }
+
     @Test fun signMustBeHeld() {
         val h = Holder(450)
         assertNull(h.feed(Sign.WAND, 0))

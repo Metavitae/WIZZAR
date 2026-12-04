@@ -72,6 +72,9 @@ class MainActivity : ComponentActivity() {
     private var flipStreaming = -1L
     private var flipDone: ((Long, Long) -> Unit)? = null
     private var lastTs = 0L
+    // heat (0.1.1): read hands 15/s while a hand is up, 5/s when none for 1.5 s (was every frame, ~20/s, 41 C in 9 min)
+    private var lastFed = 0L
+    @Volatile private var lastHandAt = 0L
     private var upW = 1; private var upH = 1
 
     // counters for the measuring line
@@ -85,6 +88,7 @@ class MainActivity : ComponentActivity() {
     private enum class Test { NONE, FLIP, FACE, SIGNS }
     @Volatile private var test = Test.NONE
     private var signWanted: Sign? = null
+    private var lastShapeNote = 0L
     @Volatile private var faceWinFull = false
     @Volatile private var faceWinCrop = false
     private var pendingCast: Spell? = null
@@ -170,6 +174,11 @@ class MainActivity : ComponentActivity() {
             .build()
         an.setAnalyzer(exec) { proxy ->
             if (myGen != gen) { proxy.close(); return@setAnalyzer }
+            val t = SystemClock.uptimeMillis()
+            val measuringFlip = flipStart > 0 && flipFirstFrame < 0
+            val gapMs = if (!isFront) 0L else if (t - lastHandAt < 1500) 66L else 200L
+            if (!measuringFlip && t - lastFed < gapMs) { proxy.close(); return@setAnalyzer }
+            lastFed = t
             val bmp = proxy.toBitmap(); val rot = proxy.imageInfo.rotationDegrees
             proxy.close()
             val up = if (rot == 0) bmp else Bitmap.createBitmap(bmp, 0, 0, bmp.width, bmp.height, Matrix().apply { postRotate(rot.toFloat()) }, false)
@@ -216,6 +225,13 @@ class MainActivity : ComponentActivity() {
         val now = SystemClock.uptimeMillis()
         val lm = r.landmarks().firstOrNull()?.map { P(it.x(), it.y(), it.z()) }
         val s = lm?.let { Hand.classify(it) }
+        if (lm != null) lastHandAt = now
+        if (test == Test.SIGNS && signWanted == Sign.WAVE && lm != null && s != Sign.WAVE && s != null && now - lastShapeNote > 1000) {
+            lastShapeNote = now
+            diary.add("wave shape", String.format(Locale.US, "read %s; fingers %s; thumb %.2f; spread %.2f (Wave from %.2f)",
+                s.wizardName, Hand.ratios(lm).joinToString(" ") { String.format(Locale.US, "%.2f", it) },
+                Hand.thumbRatio(lm), Hand.spread(lm), Hand.WAVE_SPREAD))
+        }
         val got = holder.feed(s, now)
         main.post {
             if (!front) return@post

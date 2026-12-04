@@ -32,7 +32,16 @@ object Hand {
     }
 
     fun ratios(lm: List<P>): List<Float> = FINGERS.map { (k, t) -> d(lm[0], lm[t]) / max(1e-6f, d(lm[0], lm[k])) }
-    fun thumbOut(lm: List<P>): Boolean = d(lm[4], lm[9]) / max(1e-6f, d(lm[0], lm[9])) >= THUMB_OUT
+    fun thumbRatio(lm: List<P>): Float = d(lm[4], lm[9]) / max(1e-6f, d(lm[0], lm[9]))
+    fun thumbOut(lm: List<P>): Boolean = thumbRatio(lm) >= THUMB_OUT
+
+    /**
+     * Thumb tip to little-finger tip, in palm lengths (wrist to middle knuckle). Wave spreads them wide (~1.5-2);
+     * a fist keeps them close (~0.5). Added 0.1.1: the POCO read a sideways Wave as Rock 2 times in 10, because a
+     * little finger and thumb pointing sideways look short to the camera; the spread stays big whichever way they point.
+     */
+    const val WAVE_SPREAD = 1.15f
+    fun spread(lm: List<P>): Float = d(lm[4], lm[20]) / max(1e-6f, d(lm[0], lm[9]))
 
     /** The sign this hand shows, or null for anything else. */
     fun classify(lm: List<P>): Sign? {
@@ -43,6 +52,7 @@ object Hand {
             e[0] && e[1] && e[2] && !e[3] -> Sign.TRIDENT
             e[0] && !e[1] && !e[2] && e[3] -> Sign.GOAT
             !e[0] && !e[1] && !e[2] && e[3] && thumbOut(lm) -> Sign.WAVE
+            !e[0] && !e[1] && !e[2] && spread(lm) >= WAVE_SPREAD -> Sign.WAVE
             e.all { it } -> Sign.BURST
             e.none { it } && !thumbOut(lm) -> Sign.ROCK
             else -> null
